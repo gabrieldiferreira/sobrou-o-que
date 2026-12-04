@@ -166,6 +166,8 @@ Cada prancha mostra a tela com **riscos vermelhos numerados** e a lista dos comp
 
 ## 🌿 Fluxo de trabalho com Git
 
+> 📘 Nunca usou Git? Leia primeiro o **[Guia de Git do projeto](docs/GUIA-GIT.md)**.
+
 1. Sempre comece atualizando sua branch:
    ```bash
    git switch feat/sua-branch
