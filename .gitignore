@@ -1,0 +1,46 @@
+# Gradle
+.gradle/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Configuração local (contém GEMINI_API_KEY e sdk.dir) — NUNCA versionar
+local.properties
+*.env
+secrets.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+captures/
+.externalNativeBuild/
+.cxx/
+.navigation/
+output.json
+
+# Arquivos gerados
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+release/
+
+# Keystores
+*.jks
+*.keystore
+
+# Logs
+*.log
+
+# Kotlin
+.kotlin/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
