@@ -1,23 +1,20 @@
 package br.com.sobrouoque.ui.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import br.com.sobrouoque.ui.screens.CaptureScreen
+import br.com.sobrouoque.ui.screens.DetailScreen
+import br.com.sobrouoque.ui.screens.FavoritesScreen
+import br.com.sobrouoque.ui.screens.IngredientsScreen
+import br.com.sobrouoque.ui.screens.LoadingScreen
+import br.com.sobrouoque.ui.screens.ResultsScreen
+import br.com.sobrouoque.ui.screens.SampleData
+import br.com.sobrouoque.ui.screens.WelcomeScreen
 
 /** Rotas do app. Fluxo: welcome -> capture -> loading -> ingredients -> results -> detail. */
 object Routes {
@@ -35,102 +32,71 @@ object Routes {
 }
 
 /**
- * Esqueleto da navegação. Cada composable abaixo é um PLACEHOLDER:
- * substitua pela tela real na branch do responsável (ver README).
+ * Navegação do app. As telas já têm o visual pronto (ui/screens) e usam dados de
+ * exemplo (SampleData). Cada integrante troca os dados falsos pelos reais na sua branch.
  */
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {
     NavHost(navController = navController, startDestination = Routes.WELCOME) {
 
-        // @gabrieldiferreira — feat/local-storage
         composable(Routes.WELCOME) {
-            PlaceholderScreen(
-                title = "Sobrou o Quê?",
-                actions = listOf(
-                    "Começar" to { navController.navigate(Routes.CAPTURE) },
-                    "Minhas Receitas" to { navController.navigate(Routes.FAVORITES) }
-                )
+            WelcomeScreen(
+                onStartClick = { navController.navigate(Routes.CAPTURE) },
+                onMyRecipesClick = { navController.navigate(Routes.FAVORITES) }
             )
         }
 
-        // @Allyson1990 — feat/camera-capture
         composable(Routes.CAPTURE) {
-            PlaceholderScreen(
-                title = "Tire uma foto ou escolha da galeria",
-                actions = listOf("Analisar Geladeira" to { navController.navigate(Routes.LOADING) })
+            CaptureScreen(
+                onBack = { navController.popBackStack() },
+                onAnalyzeClick = { navController.navigate(Routes.LOADING) }
             )
         }
 
-        // @marinaferreiradev — feat/recipes-ui
         composable(Routes.LOADING) {
-            PlaceholderScreen(
-                title = "Procurando ingredientes na sua geladeira...",
-                actions = listOf("(simular fim da análise)" to {
+            LoadingScreen(
+                onFinished = {
                     navController.navigate(Routes.INGREDIENTS) {
-                        popUpTo(Routes.CAPTURE) // não volta para o loading
+                        popUpTo(Routes.LOADING) { inclusive = true } // não volta para o loading
                     }
-                })
+                }
             )
         }
 
-        // @marinaferreiradev — feat/recipes-ui
         composable(Routes.INGREDIENTS) {
-            PlaceholderScreen(
-                title = "Ingredientes encontrados",
-                actions = listOf("Gerar receitas" to { navController.navigate(Routes.RESULTS) })
+            IngredientsScreen(
+                onBack = { navController.popBackStack() },
+                onGenerateClick = { _ ->
+                    // TODO (@Lira95): gerar receitas com os ingredientes selecionados
+                    navController.navigate(Routes.RESULTS)
+                }
             )
         }
 
-        // @marinaferreiradev — feat/recipes-ui
         composable(Routes.RESULTS) {
-            PlaceholderScreen(
-                title = "Receitas para hoje",
-                actions = listOf("Abrir receita #1" to { navController.navigate(Routes.detail(1)) })
+            ResultsScreen(
+                onBack = { navController.popBackStack() },
+                onRecipeClick = { recipe -> navController.navigate(Routes.detail(recipe.id)) }
             )
         }
 
-        // @marinaferreiradev — feat/recipes-ui (inclui áudio TTS)
         composable(
             route = Routes.DETAIL_WITH_ARG,
             arguments = listOf(navArgument(Routes.ARG_RECIPE_ID) { type = NavType.IntType })
         ) { backStackEntry ->
             val recipeId = backStackEntry.arguments?.getInt(Routes.ARG_RECIPE_ID) ?: 0
-            PlaceholderScreen(
-                title = "Detalhe da receita #$recipeId",
-                actions = listOf("Concluir" to {
-                    navController.popBackStack(Routes.WELCOME, inclusive = false)
-                })
+            DetailScreen(
+                recipe = SampleData.recipeById(recipeId), // TODO: buscar a receita real
+                onBack = { navController.popBackStack() },
+                onFinishClick = { navController.popBackStack(Routes.WELCOME, inclusive = false) }
             )
         }
 
-        // @gabrieldiferreira — feat/local-storage
         composable(Routes.FAVORITES) {
-            PlaceholderScreen(
-                title = "Minhas Receitas",
-                actions = listOf("Voltar" to { navController.popBackStack() })
+            FavoritesScreen(
+                onBack = { navController.popBackStack() },
+                onRecipeClick = { recipe -> navController.navigate(Routes.detail(recipe.id)) }
             )
-        }
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(
-    title: String,
-    actions: List<Pair<String, () -> Unit>>
-) {
-    Scaffold { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(text = title, style = MaterialTheme.typography.headlineMedium)
-            actions.forEach { (label, onClick) ->
-                Button(onClick = onClick) { Text(label) }
-            }
         }
     }
 }

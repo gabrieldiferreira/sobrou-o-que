@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mascote simples da geladeira (vetor). Pode ser trocado por uma ilustração melhor depois. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="210dp"
+    android:viewportWidth="160"
+    android:viewportHeight="210">
+
+    <!-- sombra -->
+    <path android:fillColor="#E8D9C4"
+        android:pathData="M20,200 a60,8 0 1,0 120,0 a60,8 0 1,0 -120,0 z" />
+
+    <!-- pés -->
+    <path android:fillColor="#2F4F45" android:pathData="M38,188 h14 v10 h-14 z" />
+    <path android:fillColor="#2F4F45" android:pathData="M108,188 h14 v10 h-14 z" />
+
+    <!-- corpo -->
+    <path android:fillColor="#A8C8B4" android:strokeColor="#2F4F45" android:strokeWidth="4"
+        android:pathData="M40,10 h80 a16,16 0 0 1 16,16 v148 a16,16 0 0 1 -16,16 h-80 a16,16 0 0 1 -16,-16 v-148 a16,16 0 0 1 16,-16 z" />
+
+    <!-- divisão das portas -->
+    <path android:strokeColor="#2F4F45" android:strokeWidth="4" android:pathData="M24,92 h112" />
+
+    <!-- puxadores -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#2F4F45" android:strokeWidth="3"
+        android:pathData="M40,70 h26 a5,5 0 0 1 0,10 h-26 a5,5 0 0 1 0,-10 z" />
+    <path android:fillColor="#FFFFFF" android:strokeColor="#2F4F45" android:strokeWidth="3"
+        android:pathData="M40,106 h26 a5,5 0 0 1 0,10 h-26 a5,5 0 0 1 0,-10 z" />
+
+    <!-- olhos -->
+    <path android:fillColor="#2F4F45" android:pathData="M84,40 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z" />
+    <path android:fillColor="#2F4F45" android:pathData="M110,40 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 z" />
+
+    <!-- bochechas -->
+    <path android:fillColor="#F2A59A" android:pathData="M74,52 a6,4 0 1,0 12,0 a6,4 0 1,0 -12,0 z" />
+    <path android:fillColor="#F2A59A" android:pathData="M118,52 a6,4 0 1,0 12,0 a6,4 0 1,0 -12,0 z" />
+
+    <!-- sorriso -->
+    <path android:strokeColor="#2F4F45" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M94,52 q8,8 16,0" />
+</vector>
