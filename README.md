@@ -132,6 +132,30 @@ git switch feat/sua-branch      # ex.: git switch feat/camera-capture
 | Integrante 3 | [@marinaferreiradev](https://github.com/marinaferreiradev) | `feat/recipes-ui` | Telas de carregamento, ingredientes encontrados, receitas, detalhes e áudio TTS |
 | Integrante 4 (Líder) | [@gabrieldiferreira](https://github.com/gabrieldiferreira) | `feat/local-storage` | Tela inicial, navegação `NavHost`, Room Database e Favoritos (implementa `RecipeHistoryRepository`) |
 
+### 🖍️ Telas de cada integrante (com componentes marcados)
+
+Cada prancha mostra a tela com **riscos vermelhos numerados** e a lista dos componentes Compose a usar. As telas 4 e 7 não estão no mockup original, então são wireframes no mesmo estilo.
+
+| Integrante | Telas |
+|---|---|
+| @Allyson1990 | [2 — Câmera/Galeria](docs/telas/02-capture.png) |
+| @Lira95 | Sem tela própria: entrega os dados para as telas [3](docs/telas/03-loading.png), [4](docs/telas/04-ingredients.png) e [5](docs/telas/05-results.png) |
+| @marinaferreiradev | [3 — Carregando](docs/telas/03-loading.png) · [4 — Ingredientes](docs/telas/04-ingredients.png) · [5 — Receitas](docs/telas/05-results.png) · [6 — Detalhe + TTS](docs/telas/06-detail.png) |
+| @gabrieldiferreira | [1 — Inicial](docs/telas/01-welcome.png) · [7 — Favoritos](docs/telas/07-favorites.png) |
+
+<details>
+<summary>Ver todas as pranchas</summary>
+
+![Tela 1](docs/telas/01-welcome.png)
+![Tela 2](docs/telas/02-capture.png)
+![Tela 3](docs/telas/03-loading.png)
+![Tela 4](docs/telas/04-ingredients.png)
+![Tela 5](docs/telas/05-results.png)
+![Tela 6](docs/telas/06-detail.png)
+![Tela 7](docs/telas/07-favorites.png)
+
+</details>
+
 ### Pontos de contato entre as tarefas
 - **Allyson → Lira:** a captura entrega um `Bitmap` já otimizado para `PantryAiRepository.identifyIngredients(image)`.
 - **Lira → Marina:** as telas recebem `List<Ingredient>` e `List<Recipe>` (modelos do `domain`).
