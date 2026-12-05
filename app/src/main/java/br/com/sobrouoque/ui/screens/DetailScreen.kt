@@ -1,6 +1,9 @@
 package br.com.sobrouoque.ui.screens
 
+import android.adservices.adid.AdId
 import androidx.compose.animation.core.RepeatMode
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -33,6 +36,8 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,23 +45,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.sobrouoque.domain.Recipe
 import br.com.sobrouoque.ui.components.SobrouScaffold
 import br.com.sobrouoque.ui.components.TitleCream
 import br.com.sobrouoque.ui.theme.SobrouOQueTheme
+import java.util.Locale
 
 /**
  * Tela 6 — detail/{recipeId}
  * Responsável: @marinaferreiradev (feat/recipes-ui)
  * Prancha: docs/telas/06-detail.png
  *
- * HOJE: o botão de áudio só anima, sem som.
- * TODO (TTS):
- *  - Criar TextToSpeech(context) { status -> ... } e setLanguage(Locale("pt", "BR"))
- *  - Ler título + ingredientes + modo de preparo com tts.speak(...)
- *  - Parar no "Concluir" e ao sair da tela (DisposableEffect -> tts.stop(); tts.shutdown())
+ * HOJE: o botão de áudio lê título, ingredientes e modo de preparo em voz alta (TTS pt-BR).
+ * O áudio para no "Concluir", quando a leitura termina e ao sair da tela.
  */
 @Composable
 fun DetailScreen(
@@ -65,7 +69,36 @@ fun DetailScreen(
     onFinishClick: () -> Unit
 ) {
     var isFavorite by remember { mutableStateOf(recipe.isFavorite) }
-    var isPlaying by remember { mutableStateOf(false) }
+    var isPlaying by remember { mutableStateOf(false)}
+    var isTtsReady by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val tts = remember {
+        TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                isTtsReady = true
+            }
+        }
+    }
+    LaunchedEffect(isTtsReady) {
+        if (isTtsReady) {
+            tts.setLanguage(Locale("pt", "BR"))
+            tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) {
+                    isPlaying = false
+                }
+                override fun onError(utteranceId: String?) {
+                    isPlaying = false
+                }
+            })
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            tts.stop()
+            tts.shutdown()
+        }
+    }
 
     SobrouScaffold(
         title = null,
@@ -96,7 +129,15 @@ fun DetailScreen(
             Spacer(Modifier.height(12.dp))
 
             // [5] Player de áudio (TTS)
-            AudioPlayerPill(isPlaying = isPlaying, onToggle = { isPlaying = !isPlaying })
+            AudioPlayerPill(isPlaying = isPlaying, onToggle = {
+                isPlaying = !isPlaying
+            if(isPlaying){
+                val textoParaLer = "${recipe.title}. Ingredientes: ${recipe.ingredients.joinToString(", ")}. Modo de preparo: ${recipe.instructions.joinToString(". ")}"
+                tts.speak(textoParaLer, TextToSpeech.QUEUE_FLUSH, null, "receita")
+            }else {
+                tts.stop()
+            }
+            })
 
             Spacer(Modifier.height(24.dp))
 
@@ -122,7 +163,8 @@ fun DetailScreen(
         // [8] Concluir
         Button(
             onClick = {
-                isPlaying = false // TODO: tts.stop()
+                isPlaying = false
+                tts.stop()
                 onFinishClick()
             },
             modifier = Modifier
