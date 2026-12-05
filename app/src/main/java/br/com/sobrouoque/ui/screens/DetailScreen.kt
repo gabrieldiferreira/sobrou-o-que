@@ -1,7 +1,9 @@
 package br.com.sobrouoque.ui.screens
 
+import android.adservices.adid.AdId
 import androidx.compose.animation.core.RepeatMode
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -57,11 +59,8 @@ import java.util.Locale
  * Responsável: @marinaferreiradev (feat/recipes-ui)
  * Prancha: docs/telas/06-detail.png
  *
- * HOJE: o botão de áudio só anima, sem som.
- * TODO (TTS):
- *  - Criar TextToSpeech(context) { status -> ... } e setLanguage(Locale("pt", "BR"))
- *  - Ler título + ingredientes + modo de preparo com tts.speak(...)
- *  - Parar no "Concluir" e ao sair da tela (DisposableEffect -> tts.stop(); tts.shutdown())
+ * HOJE: o botão de áudio lê título, ingredientes e modo de preparo em voz alta (TTS pt-BR).
+ * O áudio para no "Concluir", quando a leitura termina e ao sair da tela.
  */
 @Composable
 fun DetailScreen(
@@ -81,8 +80,17 @@ fun DetailScreen(
         }
     }
     LaunchedEffect(isTtsReady) {
-        if(isTtsReady){
+        if (isTtsReady) {
             tts.setLanguage(Locale("pt", "BR"))
+            tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) {
+                    isPlaying = false
+                }
+                override fun onError(utteranceId: String?) {
+                    isPlaying = false
+                }
+            })
         }
     }
     DisposableEffect(Unit) {
@@ -155,7 +163,8 @@ fun DetailScreen(
         // [8] Concluir
         Button(
             onClick = {
-                isPlaying = false // TODO: tts.stop()
+                isPlaying = false
+                tts.stop()
                 onFinishClick()
             },
             modifier = Modifier
