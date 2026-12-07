@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.sobrouoque.domain.Ingredient
 import br.com.sobrouoque.ui.theme.SobrouOQueTheme
 import kotlinx.coroutines.delay
 
@@ -38,14 +40,26 @@ import kotlinx.coroutines.delay
  * TODO: chamar onFinished() quando a IA (@Lira95) terminar de verdade, e tratar erro.
  */
 @Composable
-fun LoadingScreen(onFinished: () -> Unit) {
+fun LoadingScreen(
+    onFinished: () -> Unit,
+    findIngredients: suspend () -> Result<List<Ingredient>> = {
+        delay(2000)
+        Result.success(SampleData.ingredients)
+    }
+) {
     var step by remember { mutableIntStateOf(0) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
-        delay(2000)
-        step = 1
-        delay(2000)
-        onFinished()
+        findIngredients()
+            .onSuccess {
+                step = 1
+                delay(1500)
+                onFinished()
+            }
+            .onFailure { erro ->
+                errorMessage = erro.message ?: "Não foi possível identificar os ingredientes."
+            }
     }
 
     Column(
