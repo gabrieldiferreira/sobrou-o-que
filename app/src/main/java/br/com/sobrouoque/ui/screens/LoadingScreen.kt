@@ -36,8 +36,9 @@ import kotlinx.coroutines.delay
  * Responsável: @marinaferreiradev (feat/recipes-ui)
  * Prancha: docs/telas/03-loading.png
  *
- * HOJE: espera 2 s em cada etapa e chama onFinished().
- * TODO: chamar onFinished() quando a IA (@Lira95) terminar de verdade, e tratar erro.
+ * HOJE: chama findIngredients() (por enquanto dados de exemplo) e, se der certo, chama onFinished().
+ *       Se der erro, guarda a mensagem em errorMessage.
+ * TODO: receber a IA real (@Lira95) pela navegação e mostrar o erro na tela (aguardando OK do design).
  */
 @Composable
 fun LoadingScreen(
