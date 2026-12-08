@@ -1,6 +1,6 @@
 package br.com.sobrouoque.ui.screens
 
-import android.adservices.adid.AdId
+
 import androidx.compose.animation.core.RepeatMode
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -130,13 +130,15 @@ fun DetailScreen(
 
             // [5] Player de áudio (TTS)
             AudioPlayerPill(isPlaying = isPlaying, onToggle = {
-                isPlaying = !isPlaying
-            if(isPlaying){
-                val textoParaLer = "${recipe.title}. Ingredientes: ${recipe.ingredients.joinToString(", ")}. Modo de preparo: ${recipe.instructions.joinToString(". ")}"
-                tts.speak(textoParaLer, TextToSpeech.QUEUE_FLUSH, null, "receita")
-            }else {
-                tts.stop()
-            }
+                if (isTtsReady) {
+                    isPlaying = !isPlaying
+                    if (isPlaying) {
+                        val textoParaLer = "${recipe.title}. Ingredientes: ${recipe.ingredients.joinToString(", ")}. Modo de preparo: ${recipe.instructions.joinToString(". ")}"
+                        tts.speak(textoParaLer, TextToSpeech.QUEUE_FLUSH, null, "receita")
+                    } else {
+                        tts.stop()
+                    }
+                }
             })
 
             Spacer(Modifier.height(24.dp))
