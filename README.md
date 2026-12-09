@@ -127,7 +127,7 @@ git switch feat/sua-branch      # ex.: git switch feat/camera-capture
 
 | Integrante | GitHub | Branch | Responsabilidade |
 |---|---|---|---|
-| Integrante 1 | [@Allyson1990](https://github.com/Allyson1990) | `feat/camera-capture` | Tela de Câmera/Galeria + otimização da imagem (redimensionar/comprimir antes de enviar à IA) |
+| Integrante 1 (vaga assumida) | [@gabrieldiferreira](https://github.com/gabrieldiferreira) | `feat/camera-capture` | Tela de Câmera/Galeria + otimização da imagem (redimensionar/comprimir antes de enviar à IA). Antes era do Allyson1990, que saiu do projeto |
 | Integrante 2 | [@Lira95](https://github.com/Lira95) | `feat/ai-integration` | Integração com a Google Gemini API + leitura dos ingredientes e das receitas (implementa `PantryAiRepository`) |
 | Integrante 3 | [@marinaferreiradev](https://github.com/marinaferreiradev) | `feat/recipes-ui` | Telas de carregamento, ingredientes encontrados, receitas, detalhes e áudio TTS |
 | Integrante 4 (Líder) | [@gabrieldiferreira](https://github.com/gabrieldiferreira) | `feat/local-storage` | Tela inicial, navegação `NavHost`, Room Database e Favoritos (implementa `RecipeHistoryRepository`) |
@@ -138,7 +138,7 @@ Cada prancha mostra a tela com **riscos vermelhos numerados** e a lista dos comp
 
 | Integrante | Telas |
 |---|---|
-| @Allyson1990 | [2 — Câmera/Galeria](docs/telas/02-capture.png) |
+| @gabrieldiferreira (assumiu do Allyson1990) | [2 — Câmera/Galeria](docs/telas/02-capture.png) |
 | @Lira95 | Sem tela própria: entrega os dados para as telas [3](docs/telas/03-loading.png), [4](docs/telas/04-ingredients.png) e [5](docs/telas/05-results.png) |
 | @marinaferreiradev | [3 — Carregando](docs/telas/03-loading.png) · [4 — Ingredientes](docs/telas/04-ingredients.png) · [5 — Receitas](docs/telas/05-results.png) · [6 — Detalhe + TTS](docs/telas/06-detail.png) |
 | @gabrieldiferreira | [1 — Inicial](docs/telas/01-welcome.png) · [7 — Favoritos](docs/telas/07-favorites.png) |
@@ -157,7 +157,7 @@ Cada prancha mostra a tela com **riscos vermelhos numerados** e a lista dos comp
 </details>
 
 ### Pontos de contato entre as tarefas
-- **Allyson → Lira:** a captura entrega um `Bitmap` já otimizado para `PantryAiRepository.identifyIngredients(image)`.
+- **Câmera (Gabriel) → Lira:** a captura entrega um `Bitmap` já otimizado para `PantryAiRepository.identifyIngredients(image)`.
 - **Lira → Marina:** as telas recebem `List<Ingredient>` e `List<Recipe>` (modelos do `domain`).
 - **Marina → Gabriel:** o ❤️ chama `RecipeHistoryRepository.saveFavorite(recipe)`.
 - Mudou um contrato do `domain`? **Avise o grupo antes** — ele é compartilhado por todos.
