@@ -81,7 +81,10 @@ fun DetailScreen(
     }
     LaunchedEffect(isTtsReady) {
         if (isTtsReady) {
-            tts.setLanguage(Locale("pt", "BR"))
+            val resultado = tts.setLanguage(Locale("pt", "BR"))
+            if (resultado == TextToSpeech.LANG_MISSING_DATA || resultado == TextToSpeech.LANG_NOT_SUPPORTED) {
+                tts.setLanguage(Locale("pt"))
+            }
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
                 override fun onDone(utteranceId: String?) {
