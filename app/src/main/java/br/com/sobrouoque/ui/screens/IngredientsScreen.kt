@@ -114,8 +114,14 @@ fun IngredientsScreen(
             Spacer(Modifier.width(8.dp))
             FilledTonalIconButton(
                 onClick = {
-                    if (newIngredient.isNotBlank()) {
-                        ingredients.add(Ingredient(newIngredient.trim()))
+                    val nome = newIngredient.trim()
+                    if (nome.isNotEmpty()) {
+                        val posicao = ingredients.indexOfFirst { it.name.equals(nome, ignoreCase = true) }
+                        if (posicao >= 0) {
+                            ingredients[posicao] = ingredients[posicao].copy(isSelected = true)
+                        } else {
+                            ingredients.add(Ingredient(nome))
+                        }
                         newIngredient = ""
                     }
                 }
