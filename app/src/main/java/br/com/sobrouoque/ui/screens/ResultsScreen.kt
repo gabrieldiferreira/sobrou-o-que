@@ -20,8 +20,6 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,33 +30,29 @@ import br.com.sobrouoque.ui.components.RecipeImagePlaceholder
 import br.com.sobrouoque.ui.components.SobrouScaffold
 import br.com.sobrouoque.ui.theme.SobrouOQueTheme
 
-/**
- * Tela 5 — results
- * Responsável: @marinaferreiradev (feat/recipes-ui)
- * Prancha: docs/telas/05-results.png
- *
- * HOJE: usa SampleData.recipes e o ❤️ só muda na tela.
- * TODO: receber as receitas da IA (@Lira95) e salvar o ❤️ no Room (@gabrieldiferreira).
- */
 @Composable
 fun ResultsScreen(
+    recipes: List<Recipe>,
+    isDemo: Boolean,
     onBack: () -> Unit,
     onRecipeClick: (Recipe) -> Unit,
-    initialRecipes: List<Recipe> = SampleData.recipes
+    onFavoriteChange: (Recipe, Boolean) -> Unit
 ) {
-    val recipes = remember { initialRecipes.toMutableStateList() }
-
     SobrouScaffold(title = "Sobrou o Quê?", onBack = onBack) {
         Spacer(Modifier.height(20.dp))
 
         // [2] Título
         Text(
-            "Receitas para hoje",
+            if (isDemo) "Receitas de exemplo" else "Receitas para hoje",
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(Modifier.height(16.dp))
+
+        if (recipes.isEmpty()) {
+            Text("Nenhuma receita para essa combinação. Volte e ajuste os ingredientes.")
+        }
 
         // [3] Lista
         LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -66,11 +60,7 @@ fun ResultsScreen(
                 RecipeCard(
                     recipe = recipe,
                     onClick = { onRecipeClick(recipe) },
-                    onFavoriteChange = { fav ->
-                        val i = recipes.indexOf(recipe)
-                        if (i >= 0) recipes[i] = recipe.copy(isFavorite = fav)
-                        // TODO: RecipeHistoryRepository.saveFavorite / removeFavorite
-                    }
+                    onFavoriteChange = { favorite -> onFavoriteChange(recipe, favorite) }
                 )
             }
             item { Spacer(Modifier.height(16.dp)) }
@@ -108,7 +98,7 @@ fun RecipeCard(
             ) {
                 Icon(
                     imageVector = if (recipe.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                    contentDescription = "Favoritar",
+                    contentDescription = if (recipe.isFavorite) "Remover dos favoritos" else "Favoritar",
                     tint = if (recipe.isFavorite) MaterialTheme.colorScheme.secondary else Color.White
                 )
             }
@@ -128,5 +118,5 @@ fun RecipeCard(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun ResultsScreenPreview() {
-    SobrouOQueTheme { ResultsScreen(onBack = {}, onRecipeClick = {}) }
+    SobrouOQueTheme { ResultsScreen(SampleData.recipes, true, {}, {}, { _, _ -> }) }
 }

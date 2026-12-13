@@ -8,6 +8,7 @@ import br.com.sobrouoque.domain.Recipe
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
 import com.google.ai.client.generativeai.type.generationConfig
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -77,9 +78,14 @@ class GeminiPantryAiRepository : PantryAiRepository {
      * sair da tela no meio da chamada, o cancelamento NÃO vira erro, ele é repassado
      * (CancellationException é relançado) e a chamada é cancelada de verdade.
      */
-    private inline fun <T> safeCall(block: () -> T): Result<T> =
+    private suspend fun <T : Any> safeCall(block: suspend () -> T): Result<T> =
         try {
-            Result.success(block())
+            val response = withTimeoutOrNull(30_000) { block() }
+            if (response == null) {
+                Result.failure(IllegalStateException("O Gemini demorou para responder."))
+            } else {
+                Result.success(response)
+            }
         } catch (e: CancellationException) {
             throw e                    // cancelamento passa direto
         } catch (e: Exception) {
@@ -129,7 +135,6 @@ class GeminiPantryAiRepository : PantryAiRepository {
         List(length()) { getString(it).trim() }.filter { it.isNotEmpty() }
 
     companion object {
-        // TODO: confirmar no AI Studio que o modelo ainda existe; os nomes mudam com o tempo.
         private const val MODEL_NAME = "gemini-3.1-flash-lite"
 
         // O prompt da geladeira: a pergunta que acompanha a foto.

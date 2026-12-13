@@ -1,9 +1,6 @@
 package br.com.sobrouoque.ui.screens
 
-
 import androidx.compose.animation.core.RepeatMode
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -28,7 +25,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -36,82 +32,51 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.sobrouoque.domain.Recipe
 import br.com.sobrouoque.ui.components.SobrouScaffold
 import br.com.sobrouoque.ui.components.TitleCream
 import br.com.sobrouoque.ui.theme.SobrouOQueTheme
-import java.util.Locale
 
-/**
- * Tela 6 — detail/{recipeId}
- * Responsável: @marinaferreiradev (feat/recipes-ui)
- * Prancha: docs/telas/06-detail.png
- *
- * HOJE: o botão de áudio lê título, ingredientes e modo de preparo em voz alta (TTS pt-BR).
- * O áudio para no "Concluir", quando a leitura termina e ao sair da tela.
- */
 @Composable
 fun DetailScreen(
-    recipe: Recipe,
+    recipe: Recipe?,
     onBack: () -> Unit,
+    onFavoriteChange: (Boolean) -> Unit,
     onFinishClick: () -> Unit
 ) {
-    var isFavorite by remember { mutableStateOf(recipe.isFavorite) }
-    var isPlaying by remember { mutableStateOf(false)}
-    var isTtsReady by remember { mutableStateOf(false) }
-    val context = LocalContext.current
-    val tts = remember {
-        TextToSpeech(context) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                isTtsReady = true
-            }
+    if (recipe == null) {
+        SobrouScaffold(title = "Receita", onBack = onBack) {
+            Text("Receita indisponível. Volte e escolha outra.", modifier = Modifier.padding(top = 20.dp))
         }
+        return
     }
-    LaunchedEffect(isTtsReady) {
-        if (isTtsReady) {
-            val resultado = tts.setLanguage(Locale("pt", "BR"))
-            if (resultado == TextToSpeech.LANG_MISSING_DATA || resultado == TextToSpeech.LANG_NOT_SUPPORTED) {
-                tts.setLanguage(Locale("pt"))
-            }
-            tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(utteranceId: String?) {}
-                override fun onDone(utteranceId: String?) {
-                    isPlaying = false
-                }
-                override fun onError(utteranceId: String?) {
-                    isPlaying = false
-                }
-            })
-        }
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            tts.stop()
-            tts.shutdown()
-        }
+
+    val speech = rememberRecipeSpeech()
+    val readRecipe = {
+        speech.play(
+            "${recipe.title}. Ingredientes. ${recipe.ingredients.joinToString(", ")}. " +
+                "Modo de preparo. ${recipe.instructions.joinToString(" ") { it.trimEnd('.', ' ') + "." }}"
+        )
     }
 
     SobrouScaffold(
         title = null,
-        onBack = onBack,
+        onBack = {
+            speech.stop()
+            onBack()
+        },
         actions = {
             // [2] Favoritar
-            IconToggleButton(checked = isFavorite, onCheckedChange = { isFavorite = it /* TODO: Room */ }) {
+            IconToggleButton(checked = recipe.isFavorite, onCheckedChange = onFavoriteChange) {
                 Icon(
-                    if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                    contentDescription = "Favoritar",
+                    if (recipe.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    contentDescription = if (recipe.isFavorite) "Remover dos favoritos" else "Favoritar",
                     tint = TitleCream
                 )
             }
@@ -127,22 +92,19 @@ fun DetailScreen(
             // [3] Título + [4] tempo
             Text(recipe.title, style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(4.dp))
-            AssistChip(onClick = {}, label = { Text("${recipe.prepTimeMinutes} min") })
+            Text("${recipe.prepTimeMinutes} min", style = MaterialTheme.typography.labelLarge)
 
             Spacer(Modifier.height(12.dp))
 
             // [5] Player de áudio (TTS)
-            AudioPlayerPill(isPlaying = isPlaying, onToggle = {
-                if (isTtsReady) {
-                    isPlaying = !isPlaying
-                    if (isPlaying) {
-                        val textoParaLer = "${recipe.title}. Ingredientes: ${recipe.ingredients.joinToString(", ")}. Modo de preparo: ${recipe.instructions.joinToString(". ")}"
-                        tts.speak(textoParaLer, TextToSpeech.QUEUE_FLUSH, null, "receita")
-                    } else {
-                        tts.stop()
-                    }
-                }
-            })
+            AudioPlayerPill(
+                isPlaying = speech.isPlaying,
+                enabled = speech.isReady,
+                onToggle = { if (speech.isPlaying) speech.stop() else readRecipe() }
+            )
+            speech.message?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+            }
 
             Spacer(Modifier.height(24.dp))
 
@@ -168,8 +130,7 @@ fun DetailScreen(
         // [8] Concluir
         Button(
             onClick = {
-                isPlaying = false
-                tts.stop()
+                speech.stop()
                 onFinishClick()
             },
             modifier = Modifier
@@ -183,7 +144,7 @@ fun DetailScreen(
 }
 
 @Composable
-private fun AudioPlayerPill(isPlaying: Boolean, onToggle: () -> Unit) {
+private fun AudioPlayerPill(isPlaying: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.primaryContainer,
@@ -193,7 +154,7 @@ private fun AudioPlayerPill(isPlaying: Boolean, onToggle: () -> Unit) {
             modifier = Modifier.padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FilledIconButton(onClick = onToggle, shape = CircleShape) {
+            FilledIconButton(onClick = onToggle, enabled = enabled, shape = CircleShape) {
                 Icon(
                     if (isPlaying) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
                     contentDescription = if (isPlaying) "Parar áudio" else "Ouvir receita"
@@ -238,5 +199,5 @@ private fun SoundWave(animate: Boolean) {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun DetailScreenPreview() {
-    SobrouOQueTheme { DetailScreen(recipe = SampleData.recipes.first(), onBack = {}, onFinishClick = {}) }
+    SobrouOQueTheme { DetailScreen(SampleData.recipes.first(), {}, {}, {}) }
 }

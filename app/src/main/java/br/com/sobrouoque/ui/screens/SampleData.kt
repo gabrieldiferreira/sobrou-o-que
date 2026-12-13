@@ -3,10 +3,7 @@ package br.com.sobrouoque.ui.screens
 import br.com.sobrouoque.domain.Ingredient
 import br.com.sobrouoque.domain.Recipe
 
-/**
- * Dados FALSOS para as telas funcionarem antes da IA e do Room.
- * Quando a integração estiver pronta, as telas devem parar de usar este arquivo.
- */
+/** Ingredientes e receitas do modo de demonstração. */
 object SampleData {
 
     val ingredients = listOf(
@@ -14,7 +11,7 @@ object SampleData {
         Ingredient("Tomate"),
         Ingredient("Queijo"),
         Ingredient("Alface"),
-        Ingredient("Leite", isSelected = false),
+        Ingredient("Leite"),
         Ingredient("Cenoura")
     )
 
@@ -28,8 +25,7 @@ object SampleData {
                 "Bata os ovos em uma caneca com um garfo.",
                 "Misture o tomate picado, o queijo e o sal.",
                 "Leve ao micro-ondas por 2 minutos."
-            ),
-            isFavorite = true
+            )
         ),
         Recipe(
             id = 2,
@@ -51,10 +47,17 @@ object SampleData {
                 "Bata os ovos com o leite e o sal.",
                 "Cozinhe em fogo baixo mexendo sempre.",
                 "Desligue, adicione o queijo e sirva."
-            ),
-            isFavorite = true
+            )
         )
     )
 
-    fun recipeById(id: Int): Recipe = recipes.firstOrNull { it.id == id } ?: recipes.first()
+    fun recipesFor(chosen: List<Ingredient>): List<Recipe> {
+        val selected = chosen.filter { it.isSelected }.map { it.name.lowercase() }.toSet()
+        val required = mapOf(
+            1 to setOf("ovos", "tomate", "queijo"),
+            2 to setOf("alface", "tomate", "cenoura"),
+            3 to setOf("ovos", "leite", "queijo")
+        )
+        return recipes.filter { selected.containsAll(required.getValue(it.id)) }
+    }
 }

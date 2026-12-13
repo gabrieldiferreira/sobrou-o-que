@@ -24,8 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,22 +36,13 @@ import br.com.sobrouoque.ui.components.RecipeImagePlaceholder
 import br.com.sobrouoque.ui.components.SobrouScaffold
 import br.com.sobrouoque.ui.theme.SobrouOQueTheme
 
-/**
- * Tela 7 — favorites
- * Responsável: @gabrieldiferreira (feat/local-storage)
- * Prancha: docs/telas/07-favorites.png
- *
- * HOJE: mostra as receitas de exemplo marcadas como favoritas.
- * TODO: val favorites by repository.observeFavorites().collectAsState(initial = emptyList())
- */
 @Composable
 fun FavoritesScreen(
+    favorites: List<Recipe>,
     onBack: () -> Unit,
     onRecipeClick: (Recipe) -> Unit,
-    initialFavorites: List<Recipe> = SampleData.recipes.filter { it.isFavorite }
+    onRemoveFavorite: (Recipe) -> Unit
 ) {
-    val favorites = remember { initialFavorites.toMutableStateList() }
-
     SobrouScaffold(title = "Minhas Receitas", onBack = onBack) {
         Spacer(Modifier.height(20.dp))
 
@@ -111,7 +100,7 @@ fun FavoritesScreen(
                                 )
                             }
                             // [5] Remover dos favoritos
-                            IconButton(onClick = { favorites.remove(recipe) /* TODO: removeFavorite no Room */ }) {
+                            IconButton(onClick = { onRemoveFavorite(recipe) }) {
                                 Icon(Icons.Filled.Favorite, contentDescription = "Remover dos favoritos", tint = MaterialTheme.colorScheme.secondary)
                             }
                         }
@@ -125,5 +114,5 @@ fun FavoritesScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun FavoritesScreenPreview() {
-    SobrouOQueTheme { FavoritesScreen(onBack = {}, onRecipeClick = {}) }
+    SobrouOQueTheme { FavoritesScreen(SampleData.recipes, {}, {}, {}) }
 }

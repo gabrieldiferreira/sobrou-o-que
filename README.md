@@ -6,6 +6,8 @@
 
 **Objetivo:** evitar o desperdício de comida. O usuário tira uma foto da geladeira, a IA lista o que encontrou, o usuário confirma os ingredientes e recebe receitas rápidas que pode ouvir em voz alta e salvar nos favoritos.
 
+[Relatório de implementação, contribuições e roteiro de apresentação](docs/RELATORIO-MVP.md)
+
 ---
 
 ## 🧱 Stack
@@ -17,26 +19,26 @@
 | Navegação | Navigation Compose (`NavHost`) |
 | IA | Google Generative AI SDK (`com.google.ai.client.generativeai`) — modelo Gemini |
 | Banco local | Room Database |
-| Imagens | Coil |
-| Áudio | TextToSpeech (TTS) nativo do Android |
+| Imagens | Câmera e galeria do Android, com Coil para redimensionar a foto |
+| Áudio | TextToSpeech do Android, com preferência por vozes pt-BR de maior qualidade |
 
 ---
 
 ## 📱 Fluxo das telas
 
 ```
-welcome ──► capture ──► loading ──► ingredients ──► results ──► detail
+welcome ──► capture ──► análise ──► ingredients ──► geração ──► results ──► detail
    │
-   └──► favorites (Minhas Receitas)
+   └──► favorites (Minhas Receitas) ──► detail
 ```
 
 | # | Rota | O que faz |
 |---|---|---|
 | 1 | `welcome` | Tela inicial com o mascote, botão **Começar** e link **Minhas Receitas** |
 | 2 | `capture` | Tirar foto com a câmera ou escolher da galeria; botão **Analisar Geladeira** |
-| 3 | `loading` | Animação enquanto o Gemini procura ingredientes e pensa em receitas |
+| 3 | `loading` | Acompanha a análise da foto e a geração de receitas, com opção de tentar novamente |
 | 4 | `ingredients` | Lista dos ingredientes encontrados — o usuário marca/desmarca antes de gerar receitas |
-| 5 | `results` | Cards com as receitas sugeridas (foto, título, tempo, ❤️ favoritar) |
+| 5 | `results` | Cards com ilustração, título, tempo e botão de favoritar |
 | 6 | `detail` | Ingredientes, modo de preparo, botão **Ouvir receita** (TTS) e **Concluir** |
 | — | `favorites` | Receitas salvas no Room |
 
@@ -64,7 +66,7 @@ app/src/main/java/br/com/sobrouoque/
     └── (telas de cada integrante)
 ```
 
-**Regra de ouro:** as telas (`ui`) só conversam com as **interfaces** do `domain`. Quem implementa (`data`) pode mudar sem quebrar as telas.
+O `AppNavigation.kt` liga as telas. O `PantryViewModel.kt` mantém a foto, os ingredientes e as receitas da busca atual e usa os contratos de `domain/` para chamar o Gemini e o Room.
 
 ### 🎨 Design System
 
@@ -92,11 +94,11 @@ git clone https://github.com/gabrieldiferreira/sobrou-o-que.git
 cd sobrou-o-que
 ```
 
-### 2. Gere sua chave do Gemini
+### 2. Gere sua chave do Gemini para analisar fotos
 1. Acesse https://aistudio.google.com/app/apikey
 2. Clique em **Create API key** e copie a chave.
 
-### 3. Adicione a chave no `local.properties`
+### 3. Configure a chave no `local.properties`
 Abra o projeto no Android Studio uma vez (ele cria o arquivo `local.properties` na raiz). Depois adicione **uma linha** no final:
 
 ```properties
@@ -113,7 +115,9 @@ val apiKey = BuildConfig.GEMINI_API_KEY
 
 ### 4. Sincronize e rode
 - Clique em **Sync Project with Gradle Files** (ícone do elefante 🐘)
-- Escolha um emulador ou celular e clique em **Run ▶️**
+- Escolha um emulador ou celular com Android 8.0 ou superior e clique em **Run ▶️**.
+- Para demonstrar o app sem chave do Gemini, toque em **Começar → Usar exemplo**. Os exemplos incluem ingredientes editáveis, detalhes, áudio e favoritos.
+- Para preparar o áudio no aparelho da apresentação, teste **Ouvir receita**. Se precisar instalar uma voz, procure por **Conversão de texto em voz** nas configurações do Android e baixe **Português (Brasil)**. A voz local funciona offline quando instalada.
 
 ### 5. Vá para a sua branch
 ```bash
@@ -194,11 +198,11 @@ Cada prancha mostra a tela com **riscos vermelhos numerados** e a lista dos comp
 ---
 
 ## ✅ Checklist do MVP
-- [ ] Tela inicial e navegação completas
-- [ ] Captura por câmera e galeria
-- [ ] Gemini retorna ingredientes da foto
-- [ ] Usuário edita a lista de ingredientes
-- [ ] Gemini retorna receitas em JSON
-- [ ] Tela de receitas e de detalhes
-- [ ] Áudio da receita (TTS em pt-BR)
-- [ ] Favoritos salvos no Room
+- [x] Tela inicial e navegação completas
+- [x] Captura por câmera e galeria
+- [x] Integração do Gemini para identificar ingredientes da foto
+- [x] Edição da lista de ingredientes
+- [x] Integração do Gemini para sugerir receitas em JSON
+- [x] Tela de receitas e de detalhes
+- [x] Áudio da receita com TTS do Android
+- [x] Favoritos salvos no Room

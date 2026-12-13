@@ -40,17 +40,19 @@ val TitleCream = Color(0xFFF0E4BE)
  *
  * @param title texto do topo (null = sem título)
  * @param onBack se não for null, mostra o botão de voltar
+ * @param modifier ajusta o layout da tela
  * @param actions ícones extras à direita (ex.: favoritar)
  */
 @Composable
 fun SobrouScaffold(
     title: String?,
     onBack: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.primary)
             .statusBarsPadding()

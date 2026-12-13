@@ -1,16 +1,17 @@
 package br.com.sobrouoque.ui.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
@@ -25,46 +26,39 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.sobrouoque.domain.Ingredient
 import br.com.sobrouoque.ui.components.SobrouScaffold
 import br.com.sobrouoque.ui.theme.SobrouOQueTheme
 
-/**
- * Tela 4 — ingredients
- * Responsável: @marinaferreiradev (feat/recipes-ui)
- * Prancha: docs/telas/04-ingredients.png
- *
- * HOJE: usa SampleData.ingredients.
- * TODO: receber a lista que veio da IA (@Lira95) e mandar os selecionados para gerar receitas.
- */
 @Composable
 fun IngredientsScreen(
+    ingredients: List<Ingredient>,
+    isDemo: Boolean,
     onBack: () -> Unit,
-    onGenerateClick: (List<Ingredient>) -> Unit,
-    initialIngredients: List<Ingredient> = SampleData.ingredients
+    onIngredientsChange: (List<Ingredient>) -> Unit,
+    onGenerateClick: () -> Unit
 ) {
-    val ingredients = remember { initialIngredients.toMutableStateList() }
-    var newIngredient by remember { mutableStateOf("") }
+    var newIngredient by rememberSaveable { mutableStateOf("") }
 
-    SobrouScaffold(title = "Sobrou o Quê?", onBack = onBack) {
+    SobrouScaffold(title = "Sobrou o Quê?", onBack = onBack, modifier = Modifier.imePadding()) {
         Spacer(Modifier.height(20.dp))
 
         // [2] Título e subtítulo
         Text(
-            "Ingredientes encontrados",
+            if (isDemo) "Ingredientes de exemplo" else "Ingredientes encontrados",
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )
         Text(
-            "Desmarque o que não quer usar",
+            if (ingredients.isEmpty()) "Adicione os ingredientes que você tem." else "Desmarque o que não quer usar",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -83,7 +77,11 @@ fun IngredientsScreen(
                     colors = CardDefaults.cardColors(containerColor = Color.White),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { ingredients[index] = item.copy(isSelected = !item.isSelected) }
+                        .toggleable(value = item.isSelected, role = Role.Checkbox) { checked ->
+                            val updated = ingredients.toMutableList()
+                            updated[index] = item.copy(isSelected = checked)
+                            onIngredientsChange(updated)
+                        }
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -91,7 +89,7 @@ fun IngredientsScreen(
                     ) {
                         Checkbox(
                             checked = item.isSelected,
-                            onCheckedChange = { checked -> ingredients[index] = item.copy(isSelected = checked) }
+                            onCheckedChange = null
                         )
                         Text(item.name, style = MaterialTheme.typography.bodyLarge)
                     }
@@ -114,17 +112,18 @@ fun IngredientsScreen(
             Spacer(Modifier.width(8.dp))
             FilledTonalIconButton(
                 onClick = {
-                    val nome = newIngredient.trim()
-                    if (nome.isNotEmpty()) {
-                        val posicao = ingredients.indexOfFirst { it.name.equals(nome, ignoreCase = true) }
-                        if (posicao >= 0) {
-                            ingredients[posicao] = ingredients[posicao].copy(isSelected = true)
-                        } else {
-                            ingredients.add(Ingredient(nome))
-                        }
-                        newIngredient = ""
+                    val name = newIngredient.trim()
+                    val existing = ingredients.indexOfFirst { it.name.equals(name, ignoreCase = true) }
+                    val updated = ingredients.toMutableList()
+                    if (existing >= 0) {
+                        updated[existing] = updated[existing].copy(isSelected = true)
+                    } else {
+                        updated.add(Ingredient(name))
                     }
-                }
+                    onIngredientsChange(updated)
+                    newIngredient = ""
+                },
+                enabled = newIngredient.isNotBlank()
             ) {
                 Icon(Icons.Filled.Add, contentDescription = "Adicionar")
             }
@@ -134,7 +133,7 @@ fun IngredientsScreen(
 
         // [6] Gerar receitas
         Button(
-            onClick = { onGenerateClick(ingredients.filter { it.isSelected }) },
+            onClick = onGenerateClick,
             enabled = ingredients.any { it.isSelected },
             modifier = Modifier
                 .fillMaxWidth()
@@ -150,5 +149,5 @@ fun IngredientsScreen(
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun IngredientsScreenPreview() {
-    SobrouOQueTheme { IngredientsScreen(onBack = {}, onGenerateClick = {}) }
+    SobrouOQueTheme { IngredientsScreen(SampleData.ingredients, true, {}, {}, {}) }
 }
