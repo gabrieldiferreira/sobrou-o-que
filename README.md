@@ -20,7 +20,7 @@
 | IA | Google Generative AI SDK (`com.google.ai.client.generativeai`) — modelo Gemini |
 | Banco local | Room Database |
 | Imagens | Câmera e galeria do Android, com Coil para redimensionar a foto |
-| Áudio | TextToSpeech do Android, com preferência por vozes pt-BR de maior qualidade |
+| Áudio | Voz neural Francisca da Microsoft na demonstração com Azure Speech configurado. O TextToSpeech do Android oferece a leitura local. |
 
 ---
 
@@ -118,6 +118,19 @@ val apiKey = BuildConfig.GEMINI_API_KEY
 - Escolha um emulador ou celular com Android 8.0 ou superior e clique em **Run ▶️**.
 - Para demonstrar o app sem chave do Gemini, toque em **Começar → Usar exemplo**. Os exemplos incluem ingredientes editáveis, detalhes, áudio e favoritos.
 - Para preparar o áudio no aparelho da apresentação, teste **Ouvir receita**. Se precisar instalar uma voz, procure por **Conversão de texto em voz** nas configurações do Android e baixe **Português (Brasil)**. A voz local funciona offline quando instalada.
+
+#### Demonstrar com voz neural da Microsoft
+
+Crie um recurso **Azure Speech** no plano **Free (F0)** e copie a chave e a região que aparecem no portal. Acrescente os dois valores ao `local.properties`.
+
+```properties
+MICROSOFT_SPEECH_KEY=sua_chave_do_azure_speech
+MICROSOFT_SPEECH_REGION=sua_regiao_do_azure_speech
+```
+
+Compile e execute a variante **debug**. Com internet, **Ouvir receita** usa a voz brasileira **Francisca**. Em caso de falha ou instalação sem as configurações, o app usa o áudio do Android. O plano F0 inclui 500 mil caracteres de síntese neural por mês. [Vozes do Azure Speech](https://learn.microsoft.com/pt-br/azure/ai-services/speech-service/language-support), [preços e cota gratuita](https://azure.microsoft.com/pt-br/pricing/details/speech/)
+
+Mantenha essa compilação debug para uso local, pois o APK de demonstração contém a chave. A compilação release usa o TTS do Android.
 
 ### 5. Vá para a sua branch
 ```bash

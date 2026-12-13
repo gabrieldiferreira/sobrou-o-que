@@ -99,8 +99,9 @@ fun DetailScreen(
             // [5] Player de áudio (TTS)
             AudioPlayerPill(
                 isPlaying = speech.isPlaying,
+                isPreparing = speech.isPreparing,
                 enabled = speech.isReady,
-                onToggle = { if (speech.isPlaying) speech.stop() else readRecipe() }
+                onToggle = { if (speech.isPlaying || speech.isPreparing) speech.stop() else readRecipe() }
             )
             speech.message?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
@@ -144,7 +145,8 @@ fun DetailScreen(
 }
 
 @Composable
-private fun AudioPlayerPill(isPlaying: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+private fun AudioPlayerPill(isPlaying: Boolean, isPreparing: Boolean, enabled: Boolean, onToggle: () -> Unit) {
+    val isActive = isPlaying || isPreparing
     Surface(
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.primaryContainer,
@@ -156,13 +158,17 @@ private fun AudioPlayerPill(isPlaying: Boolean, enabled: Boolean, onToggle: () -
         ) {
             FilledIconButton(onClick = onToggle, enabled = enabled, shape = CircleShape) {
                 Icon(
-                    if (isPlaying) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = if (isPlaying) "Parar áudio" else "Ouvir receita"
+                    if (isActive) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
+                    contentDescription = if (isActive) "Parar áudio" else "Ouvir receita"
                 )
             }
             Spacer(Modifier.width(12.dp))
             Text(
-                if (isPlaying) "Lendo receita..." else "Ouvir receita",
+                when {
+                    isPreparing -> "Preparando áudio…"
+                    isPlaying -> "Lendo receita..."
+                    else -> "Ouvir receita"
+                },
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
