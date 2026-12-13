@@ -45,8 +45,6 @@ Antes da apresentação, execute o app uma vez no aparelho escolhido e teste **O
 - Desliguei a conexão do emulador e confirmei a opção **Tentar novamente** quando a análise falha, além do caminho **Usar exemplo → Gerar receitas → Detalhe** offline.
 - A versão integrada está na branch `feat/mvp-integrado`. [Comparação com a main](https://github.com/gabrieldiferreira/sobrou-o-que/compare/main...feat/mvp-integrado)
 
-## Opção de voz natural
+## Voz natural na demonstração com a foto da geladeira
 
-O botão **Ouvir receita** pode usar **Francisca**, uma voz neural brasileira da Microsoft, na compilação de demonstração configurada com Azure Speech. O vídeo da primeira versão foi gravado com o TTS do Android. [Configuração para a demonstração](../README.md#demonstrar-com-voz-neural-da-microsoft)
-
-No emulador, testei a reprodução e a interrupção de um MP3 de teste e o retorno à voz do Android quando a síntese falha. Para ouvir a Francisca no app, é preciso configurar a chave e a região do Azure Speech no projeto.
+O botão **Ouvir receita** pode usar **Francisca**, uma voz neural brasileira do Edge, na compilação de demonstração conectada ao serviço local `edge-tts`. O projeto comunitário usa a voz online sem chave. O aplicativo recorre à voz do Android se o serviço ficar indisponível. [Configuração para a demonstração](../README.md#demonstrar-com-a-voz-francisca-do-edge)

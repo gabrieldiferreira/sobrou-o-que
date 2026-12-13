@@ -20,7 +20,7 @@
 | IA | Google Generative AI SDK (`com.google.ai.client.generativeai`) — modelo Gemini |
 | Banco local | Room Database |
 | Imagens | Câmera e galeria do Android, com Coil para redimensionar a foto |
-| Áudio | Voz neural Francisca da Microsoft na demonstração com Azure Speech configurado. O TextToSpeech do Android oferece a leitura local. |
+| Áudio | Voz neural Francisca do Edge com `edge-tts` na demonstração e síntese do Android no aparelho |
 
 ---
 
@@ -119,18 +119,18 @@ val apiKey = BuildConfig.GEMINI_API_KEY
 - Para demonstrar o app sem chave do Gemini, toque em **Começar → Usar exemplo**. Os exemplos incluem ingredientes editáveis, detalhes, áudio e favoritos.
 - Para preparar o áudio no aparelho da apresentação, teste **Ouvir receita**. Se precisar instalar uma voz, procure por **Conversão de texto em voz** nas configurações do Android e baixe **Português (Brasil)**. A voz local funciona offline quando instalada.
 
-#### Demonstrar com voz neural da Microsoft
+#### Demonstrar com a voz Francisca do Edge
 
-Crie um recurso **Azure Speech** no plano **Free (F0)** e copie a chave e a região que aparecem no portal. Acrescente os dois valores ao `local.properties`.
+Na versão **debug**, o app pode usar a voz brasileira **Francisca** pelo projeto comunitário `edge-tts`. A leitura requer internet e um computador conectado ao emulador ou celular por ADB. O serviço local funciona sem chave. [Projeto edge-tts](https://github.com/rany2/edge-tts)
 
-```properties
-MICROSOFT_SPEECH_KEY=sua_chave_do_azure_speech
-MICROSOFT_SPEECH_REGION=sua_regiao_do_azure_speech
+```bash
+python3 -m venv "$HOME/.venvs/sobrou-voz"
+"$HOME/.venvs/sobrou-voz/bin/python" -m pip install -r tools/edge-tts/requirements.txt
+adb reverse tcp:8765 tcp:8765
+"$HOME/.venvs/sobrou-voz/bin/python" tools/edge-tts/server.py
 ```
 
-Compile e execute a variante **debug**. Com internet, **Ouvir receita** usa a voz brasileira **Francisca**. Em caso de falha ou instalação sem as configurações, o app usa o áudio do Android. O plano F0 inclui 500 mil caracteres de síntese neural por mês. [Vozes do Azure Speech](https://learn.microsoft.com/pt-br/azure/ai-services/speech-service/language-support), [preços e cota gratuita](https://azure.microsoft.com/pt-br/pricing/details/speech/)
-
-Mantenha essa compilação debug para uso local, pois o APK de demonstração contém a chave. A compilação release usa o TTS do Android.
+Com o servidor aberto, toque em **Ouvir receita**. A tela mostra **Voz Francisca · edge-tts** durante a leitura. Quando o serviço estiver indisponível ou o app for compilado em **release**, a leitura usa o TTS do Android.
 
 ### 5. Vá para a sua branch
 ```bash

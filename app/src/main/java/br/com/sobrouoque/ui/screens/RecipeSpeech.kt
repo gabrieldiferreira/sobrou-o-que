@@ -17,11 +17,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import br.com.sobrouoque.data.MicrosoftRecipeSpeech
+import br.com.sobrouoque.data.EdgeRecipeSpeech
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 internal fun rememberRecipeSpeech(): RecipeSpeech {
@@ -35,9 +37,9 @@ internal fun rememberRecipeSpeech(): RecipeSpeech {
     return speech
 }
 
-/** Usa a voz da Microsoft quando configurada e mantém o TTS do aparelho disponível. */
+/** Tenta a voz Francisca do edge-tts e usa o TTS do aparelho quando necessário. */
 internal class RecipeSpeech(private val scope: CoroutineScope) {
-    var isReady by mutableStateOf(MicrosoftRecipeSpeech.isConfigured)
+    var isReady by mutableStateOf(EdgeRecipeSpeech.isEnabled)
         private set
     var isPreparing by mutableStateOf(false)
         private set
@@ -47,6 +49,7 @@ internal class RecipeSpeech(private val scope: CoroutineScope) {
         private set
 
     private val main = Handler(Looper.getMainLooper())
+    private val androidInitialized = CompletableDeferred<Unit>()
     private var engine: TextToSpeech? = null
     private var preferred: Voice? = null
     private var offline: Voice? = null
@@ -86,10 +89,11 @@ internal class RecipeSpeech(private val scope: CoroutineScope) {
                         }
                     })
                 }
-                if (!MicrosoftRecipeSpeech.isConfigured) {
+                if (!EdgeRecipeSpeech.isEnabled) {
                     isReady = preferred != null
                     message = if (isReady) null else "Instale uma voz em português nas configurações do Android."
                 }
+                androidInitialized.complete(Unit)
             }
         }
     }
@@ -98,7 +102,7 @@ internal class RecipeSpeech(private val scope: CoroutineScope) {
         if (!isReady || isPreparing || isPlaying) return
         currentText = text
         message = null
-        if (!MicrosoftRecipeSpeech.isConfigured) {
+        if (!EdgeRecipeSpeech.isEnabled) {
             playWithAndroid()
             return
         }
@@ -106,16 +110,17 @@ internal class RecipeSpeech(private val scope: CoroutineScope) {
         isPreparing = true
         request = scope.launch {
             try {
-                playMicrosoftAudio(MicrosoftRecipeSpeech.synthesize(text))
+                playAudio(EdgeRecipeSpeech.synthesize(text))
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
+                withTimeoutOrNull(2_000) { androidInitialized.await() }
                 playFallback()
             }
         }
     }
 
-    private fun playMicrosoftAudio(audio: ByteArray) {
+    private fun playAudio(audio: ByteArray) {
         val media = MediaPlayer()
         player = media
         media.setAudioAttributes(
@@ -141,6 +146,7 @@ internal class RecipeSpeech(private val scope: CoroutineScope) {
             if (player === it) {
                 try {
                     it.start()
+                    message = "Voz Francisca · edge-tts"
                     isPlaying = true
                     isPreparing = false
                 } catch (_: IllegalStateException) {

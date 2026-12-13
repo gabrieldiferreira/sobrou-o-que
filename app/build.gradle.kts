@@ -7,17 +7,12 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Lê as configurações locais de serviços (arquivo ignorado pelo Git).
+// Lê a GEMINI_API_KEY do local.properties (arquivo ignorado pelo Git)
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
 val geminiApiKey: String = localProperties.getProperty("GEMINI_API_KEY", "")
-
-fun localBuildString(name: String): String {
-    val value = localProperties.getProperty(name, "").trim()
-    return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
-}
 
 android {
     namespace = "br.com.sobrouoque"
@@ -31,15 +26,9 @@ android {
         versionName = "0.1.0"
 
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
-        buildConfigField("String", "MICROSOFT_SPEECH_KEY", "\"\"")
-        buildConfigField("String", "MICROSOFT_SPEECH_REGION", "\"\"")
     }
 
     buildTypes {
-        debug {
-            buildConfigField("String", "MICROSOFT_SPEECH_KEY", localBuildString("MICROSOFT_SPEECH_KEY"))
-            buildConfigField("String", "MICROSOFT_SPEECH_REGION", localBuildString("MICROSOFT_SPEECH_REGION"))
-        }
         release {
             isMinifyEnabled = false
             proguardFiles(
